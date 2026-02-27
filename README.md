@@ -90,6 +90,18 @@ npm run dev
 - 后端 API: http://localhost:8000
 - API 文档: http://localhost:8000/docs
 
+### 默认管理员账号
+- 用户名: `admin`
+- 密码: `admin123`
+- 邮箱: `admin@example.com`
+
+可在 `.env` 文件中修改管理员账号配置：
+```env
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=admin123
+ADMIN_EMAIL=admin@example.com
+```
+
 ## 功能特性
 
 - 用户注册登录 (JWT 认证)
@@ -106,6 +118,7 @@ npm run dev
 - `POST /api/auth/register` - 用户注册
 - `POST /api/auth/login` - 用户登录
 - `GET /api/auth/me` - 获取当前用户
+- `POST /api/auth/admin` - 创建管理员账号 (需要管理员权限)
 
 ### 智能体
 - `GET /api/agents` - 获取智能体列表

@@ -3,6 +3,7 @@ from sqlalchemy import select
 from app.models.user import User, UserRole
 from app.schemas.user import UserCreate
 from app.core.security import get_password_hash, verify_password, create_access_token
+from app.config import settings
 from fastapi import HTTPException, status
 from typing import Optional
 
@@ -48,6 +49,37 @@ async def register_user(db: AsyncSession, user_data: UserCreate) -> User:
     await db.commit()
     await db.refresh(user)
     return user
+
+
+async def create_admin_user(db: AsyncSession, username: str, email: str, password: str) -> User:
+    existing_user = await get_user_by_username(db, username)
+    if existing_user:
+        return existing_user
+    
+    existing_email = await get_user_by_email(db, email)
+    if existing_email:
+        return existing_email
+    
+    hashed_password = get_password_hash(password)
+    user = User(
+        username=username,
+        email=email,
+        hashed_password=hashed_password,
+        role=UserRole.ADMIN
+    )
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+    return user
+
+
+async def init_admin_user(db: AsyncSession) -> User:
+    return await create_admin_user(
+        db,
+        settings.ADMIN_USERNAME,
+        settings.ADMIN_EMAIL,
+        settings.ADMIN_PASSWORD
+    )
 
 
 async def authenticate_user(db: AsyncSession, username: str, password: str) -> Optional[User]:

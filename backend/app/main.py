@@ -5,6 +5,7 @@ from app.config import settings
 from app.database import init_db
 from app.api import auth, agents, chat
 from app.services.agent_service import init_preset_agents
+from app.services.auth_service import init_admin_user
 import os
 import sys
 
@@ -16,6 +17,7 @@ async def lifespan(app: FastAPI):
     await init_db()
     from app.database import AsyncSessionLocal
     async with AsyncSessionLocal() as db:
+        await init_admin_user(db)
         await init_preset_agents(db)
     yield
 
